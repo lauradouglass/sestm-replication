@@ -34,7 +34,7 @@ Keep $j$ when $|f_j-\hat\pi|\ge 0.08$ and $\sum_i z_{ij}\ge 50$. The training ba
 
 ### 2. Estimate positive and negative topics
 
-Let $d_{ij}$ count a retained word. Normalize selected-word counts to obtain $h_{ij} = d_{ij}/\sum_{k\in\hat S}d_{ik}$, and replace each training return by its normalized rank $\widetilde p_i=\operatorname{rank}(y_i)/n$. With training articles as columns of $H$ and a $2\times n$ matrix $W$ whose rows are $\widetilde p$ and $1-\widetilde p$:
+Let $d_{ij}$ count a retained word. Normalize selected-word counts to obtain $h_{ij} = d_{ij}/\sum_{k\in\hat S}d_{ik}$, and replace each training return by its normalized rank $\widetilde p_i=\mathrm{rank}(y_i)/n$. With training articles as columns of $H$ and a $2\times n$ matrix $W$ whose rows are $\widetilde p$ and $1-\widetilde p$:
 
 $$
 \widehat O = H W^\top(WW^\top)^{-1}.
@@ -44,24 +44,19 @@ Normalize each topic column to sum to 1 after clipping any negative entries. No 
 
 ### 3. Score an unseen article
 
-Choose the mixture weight $p$ of the positive topic using only the article's words and the two fitted topics, not any held-out returns. For $s=\sum_j d_j$, penalty strength $\lambda=10$, and training mean rank $\tau\approx0.5$:
+Choose the positive-topic weight $p$ that maximizes the penalized score $L(p)$ over $0<p<1$. This uses only the article's words and the two fitted topics, not held-out returns. Let $s=\sum_j d_j$, with penalty strength $\lambda=10$ and training mean rank $\tau\approx0.5$.
 
-```math
-\begin{aligned}
-\widehat{p} &= \operatorname*{arg\,max}_{p\in(0,1)} L(p),\\
-L(p) &=
-\frac{1}{s}\sum_j d_j \log\!\left(p\,\widehat{O}_{j,+}+(1-p)\,\widehat{O}_{j,-}\right)\\
-&\quad+2\lambda\left(\tau\log p+(1-\tau)\log(1-p)\right).
-\end{aligned}
-```
+$$q_j(p)=p\widehat{O}_{j,+}+(1-p)\widehat{O}_{j,-}$$
+
+$$L(p)=\frac{1}{s}\sum_j d_j\log q_j(p)+2\lambda\left[\tau\log p+(1-\tau)\log(1-p)\right]$$
 
 Average scores by ticker and entry day. On eligible days (at least ten stocks and three distinct scores), compare the average next-open return in the top and bottom quintiles:
 
 $$
-S_t=\overline R_{t,\,\text{top 20\%}}-\overline R_{t,\,\text{bottom 20\%}}.
+S_t=\overline R_{t,\text{top quintile}}-\overline R_{t,\text{bottom quintile}}.
 $$
 
-For the extension, estimate $S_t=\alpha+\delta\,\mathbf{1}(t\ge 2020)+\varepsilon_t$ with five-lag HAC errors. Testing $\delta=0$ is different from testing whether either period's mean is nonzero. The cutoff was specified before inspecting this comparison.
+For the extension, estimate $S_t=\alpha+\delta\mathbf{1}(t\ge 2020)+\varepsilon_t$ with five-lag HAC errors. Testing $\delta=0$ is different from testing whether either period's mean is nonzero. The cutoff was specified before inspecting this comparison.
 
 ## What the extension found
 
